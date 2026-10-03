@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.manisha1211.B2R",
+      "sha256_cert_fingerprints": [
+        "CB:3F:CE:0C:A5:5B:47:53:E7:17:E9:EB:5B:9F:4D:83:7F:79:0E:7E:13:EF:16:43:88:E0:2E:2B:91:31:B3:4B"
+      ]
+    }
+  }
+]
