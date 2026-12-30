@@ -1,5 +1,5 @@
 import { fetchSanity } from '../../lib/fetchSanity'
-import { urlFor } from '../../../sanity/lib/image'
+import { urlFor, imageDimensions } from '../../../sanity/lib/image'
 import { PortableText } from '@portabletext/react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -18,7 +18,7 @@ async function getPost(slug) {
       "author": author->name,
       seo
     }`,
-    { slug }
+    { slug },
   )
 }
 
@@ -33,8 +33,8 @@ export async function generateMetadata({ params }) {
   const ogImage = seo.ogImage
     ? urlFor(seo.ogImage).width(1200).height(630).url()
     : post.mainImage
-    ? urlFor(post.mainImage).width(1200).height(630).url()
-    : undefined
+      ? urlFor(post.mainImage).width(1200).height(630).url()
+      : undefined
 
   return {
     title,
@@ -51,19 +51,23 @@ export async function generateMetadata({ params }) {
 }
 
 export async function generateStaticParams() {
-  const slugs = await fetchSanity(`*[_type == "post" && defined(slug.current)]{ "slug": slug.current }`)
+  let slugs = []
+  try {
+    slugs = await fetchSanity(`*[_type == "post" && defined(slug.current)]{ "slug": slug.current }`)
+  } catch (error) {
+    // Pages are still rendered on demand because dynamicParams is true.
+    console.error('Could not prebuild trade discussion pages.', error)
+  }
   return (slugs || [])
-    .filter((s) => typeof s?.slug === 'string' && s.slug.trim().length > 0)
-    .map((s) => ({ slug: s.slug }))
+    .filter((item) => typeof item?.slug === 'string' && item.slug.trim().length > 0)
+    .map((item) => ({ slug: item.slug }))
 }
 
 export default async function PostPage({ params }) {
   const { slug } = await params
   const post = await getPost(slug)
 
-  if (!post) {
-    notFound()
-  }
+  if (!post) notFound()
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -76,56 +80,53 @@ export default async function PostPage({ params }) {
   }
 
   return (
-    <main style={{ maxWidth: '800px', margin: '0 auto', padding: '80px 24px' }}>
+    <main className="article-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
 
-      <nav aria-label="Breadcrumb" style={{ marginBottom: '24px' }}>
-        <ol style={{ display: 'flex', alignItems: 'center', gap: '6px', listStyle: 'none', margin: 0, padding: 0, fontSize: '0.875rem', color: 'var(--muted)' }}>
-          <li>
-            <Link href="/" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 500 }}>Home</Link>
-          </li>
-          <li aria-hidden="true" style={{ userSelect: 'none' }}>›</li>
-          <li>
-            <Link href="/trade-discussions" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 500 }}>Trade Discussions</Link>
-          </li>
-          <li aria-hidden="true" style={{ userSelect: 'none' }}>›</li>
-          <li aria-current="page" style={{ fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '240px' }}>{post.title}</li>
-        </ol>
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/trade-discussions">Trade Discussions</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{post.title}</span>
       </nav>
 
       {post.mainImage && (
         <img
-          src={urlFor(post.mainImage).width(1200).height(630).url()}
+          className="article-cover"
+          src={urlFor(post.mainImage).width(1600).auto('format').url()}
           alt={post.mainImage.alt || post.title}
-          style={{ width: '100%', borderRadius: 'var(--radius-md)', marginBottom: '40px', display: 'block' }}
+          {...imageDimensions(post.mainImage, 1600)}
         />
       )}
 
-      <div style={{ marginBottom: '16px', color: 'var(--muted)', fontSize: '0.875rem' }}>
-        {post.author && <span>{post.author} · </span>}
-        {post.publishedAt && (
-          <span>
-            {new Date(post.publishedAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
-          </span>
-        )}
-      </div>
+      <header>
+        <div className="article-byline">
+          {post.author && <span>{post.author} · </span>}
+          {post.publishedAt && (
+            <time dateTime={post.publishedAt}>
+              {new Date(post.publishedAt).toLocaleDateString('en-IN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                timeZone: 'Asia/Kolkata',
+              })}
+            </time>
+          )}
+        </div>
+        <h1>{post.title}</h1>
+      </header>
 
-      <h1 style={{ fontSize: '2.25rem', fontWeight: 800, lineHeight: 1.3, marginBottom: '32px' }}>
-        {post.title}
-      </h1>
-
-      <div style={{ lineHeight: 1.8, fontSize: '1.0625rem', color: 'var(--text)' }}>
+      <div className="article-body">
         {post.body && <PortableText value={post.body} />}
       </div>
 
-      <div style={{ marginTop: '56px', paddingTop: '32px', borderTop: '1px solid var(--line)' }}>
-        <a href="/trade-discussions" style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>
-          ← Back to Trade Discussions
-        </a>
-      </div>
+      <Link className="article-back-link" href="/trade-discussions">
+        <span aria-hidden="true">←</span> Back to trade discussions
+      </Link>
     </main>
   )
 }

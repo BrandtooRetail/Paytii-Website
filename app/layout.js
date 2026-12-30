@@ -1,5 +1,15 @@
 import './globals.css'
+import './palette.css'
+import { Inter } from 'next/font/google'
 import CookieConsent from './components/CookieConsent'
+import SiteShell from './components/SiteShell'
+import { display, serif, mono } from './components/counter/fonts'
+import './components/chrome.css'
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-nav', display: 'swap' })
+
+// Mirrors SiteShell's theme logic; runs before first paint to avoid a dark→light flash.
+const themeScript = `(function(){try{var t=localStorage.getItem('paytii_theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`
 
 export const metadata = {
   title: 'PAYTII — The Operating System for Trade',
@@ -12,17 +22,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="dark">
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${display.variable} ${serif.variable} ${mono.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        {children}
+        <SiteShell>{children}</SiteShell>
         <CookieConsent />
       </body>
     </html>

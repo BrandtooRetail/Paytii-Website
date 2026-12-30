@@ -1,0 +1,35 @@
+/*
+  Site palette: Midnight Obsidian, Sunset Amber, Emerald Teal, Champagne Gold,
+  Mist Teal Neutral, Pure Pearl.
+  --f-* lists feed the shopfront canvas and must be plain hex values.
+*/
+
+:root {
+  --p-ink: #0e1925;
+  --p-desk: #142333;
+  --p-paper: #e6eeed;
+  --p-card: #ffffff;
+  --p-signal: #e57a20;
+  --p-signal-ink: #b85a12;
+  --p-oxide: #2a7a71;
+  --p-teal: #389e92;
+  --p-gold: #d8a65c;
+  --p-on-signal: #0e1925;
+  --p-ok: #389e92;
+  --p-nav: #142333;
+  --p-nav-fg: #ffffff;
+  --p-nav-chip: #ffffff;
+  --p-nav-chip-fg: #0e1925;
+
+  --f-night: #0e1925;
+  --f-facades: #132130, #16263a, #111d2b, #1a2b3e;
+  --f-signs: #e57a20, #389e92, #d8a65c, #e6eeed, #2a7a71, #e57a20, #d8a65c;
+  --f-packs: #e57a20, #389e92, #d8a65c, #ffffff, #2a7a71, #b85a12;
+  --f-warm: #f0c88a;
+  --f-tube: #e6eeed;
+  --f-shutter: #1d2c3d;
+  --f-rib: #26384b;
+  --f-edge: #4a5d70;
+  --f-counter: #2b3a48;
+  --f-counter-top: #a08458;
+}

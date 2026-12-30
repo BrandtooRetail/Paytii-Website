@@ -36,7 +36,3 @@ pnpm-debug.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
-
-# sitemap (generated at build time)
-public/sitemap*.xml
-public/robots.txt

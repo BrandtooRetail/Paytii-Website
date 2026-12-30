@@ -1,21 +1,53 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
+import { parseBody } from 'next-sanity/webhook'
+
+const MAX_PATHS = 20
+const BASE_PATHS = ['/', '/trade-discussions', '/sitemap.xml']
+
+function isSafePath(path) {
+  return typeof path === 'string' && path.length <= 200 && path.startsWith('/') && !path.startsWith('//')
+}
+
+function collectPaths(body) {
+  const paths = new Set(BASE_PATHS)
+  const slug = typeof body.slug === 'string' ? body.slug : body.slug?.current
+  if (typeof slug === 'string' && /^[^/?#\s]+$/.test(slug)) {
+    paths.add(`/trade-discussions/${slug}`)
+  }
+  if (Array.isArray(body.paths)) {
+    body.paths.filter(isSafePath).forEach((path) => paths.add(path))
+  }
+  return [...paths].slice(0, MAX_PATHS)
+}
 
 export async function POST(request) {
-  // Do not log the secret value itself — only whether it's defined
-  console.log('SANITY_REVALIDATE_SECRET defined?', !!process.env.SANITY_REVALIDATE_SECRET)
+  const secret = process.env.SANITY_REVALIDATE_SECRET
+  if (!secret) {
+    console.error('Revalidation rejected: SANITY_REVALIDATE_SECRET is not configured.')
+    return NextResponse.json({ message: 'Revalidation is not configured' }, { status: 500 })
+  }
+
+  let parsed
   try {
-    const body = await request.json()
-    const secret = body?.secret
-    if (!secret || secret !== process.env.SANITY_REVALIDATE_SECRET) {
-      return NextResponse.json({ message: 'Invalid token' }, { status: 401 })
-    }
+    parsed = await parseBody(request, secret, true)
+  } catch {
+    return NextResponse.json({ message: 'Invalid request body' }, { status: 400 })
+  }
 
-    const paths = body.paths || ['/sitemap.xml']
-    await Promise.all(paths.map((p) => revalidatePath(p)))
+  if (!parsed.isValidSignature) {
+    return NextResponse.json({ message: 'Invalid signature' }, { status: 401 })
+  }
+  if (!parsed.body || typeof parsed.body !== 'object') {
+    return NextResponse.json({ message: 'Invalid request body' }, { status: 400 })
+  }
 
-    return NextResponse.json({ revalidated: true })
-  } catch (err) {
-    return NextResponse.json({ message: 'Error revalidating', error: String(err) }, { status: 500 })
+  try {
+    const paths = collectPaths(parsed.body)
+    paths.forEach((path) => revalidatePath(path))
+    return NextResponse.json({ revalidated: true, paths })
+  } catch (error) {
+    console.error('Revalidation failed.', error)
+    return NextResponse.json({ message: 'Error revalidating' }, { status: 500 })
   }
 }
