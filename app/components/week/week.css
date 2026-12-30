@@ -1,0 +1,208 @@
+.wk {
+  --ink: var(--p-ink);
+  --paper: var(--p-paper);
+  --rule: color-mix(in srgb, var(--p-ink) 16%, transparent);
+  --soft: #45525f;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 33px, color-mix(in srgb, var(--p-ink) 5%, transparent) 33px 34px),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--cx-display), sans-serif;
+}
+
+.wk-inner {
+  width: min(calc(100% - 40px), 1240px);
+  margin-inline: auto;
+  padding: clamp(80px, 11vw, 150px) 0 clamp(64px, 8vw, 110px);
+}
+
+.wk-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 18px clamp(28px, 5vw, 80px);
+  margin-bottom: clamp(44px, 6vw, 80px);
+}
+
+.wk-kicker,
+.wk-date,
+.wk-step,
+.wk-entry,
+.wk-note {
+  font-family: var(--cx-mono), ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.wk-kicker {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--p-signal-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wk-head h2 {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 72px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  font-variation-settings: 'wdth' 64;
+}
+
+.wk-head h2 em {
+  display: block;
+  margin-top: 0.12em;
+  color: var(--p-signal-ink);
+  font-family: var(--cx-serif), Georgia, serif;
+  font-size: 0.66em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  font-variation-settings: normal;
+}
+
+.wk-lead {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--soft);
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.5;
+}
+
+/* Diary: ruled day columns, not cards */
+.wk-diary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+}
+
+.wk-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 22px clamp(16px, 1.8vw, 28px) 0;
+  border-left: 1px solid var(--rule);
+}
+
+.wk-day:first-child { padding-left: 0; border-left: none; }
+
+/* Each day gets a tick on the week line */
+.wk-day::before {
+  position: absolute;
+  top: -6px;
+  left: clamp(16px, 1.8vw, 28px);
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  content: '';
+}
+
+.wk-day:first-child::before { left: 0; }
+.wk-day-next::before { background: var(--p-signal); }
+
+.wk-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.wk-date b { font-size: 13px; font-weight: 700; }
+.wk-date span { color: var(--soft); }
+
+.wk-step {
+  margin: 0 0 6px;
+  color: var(--p-signal-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.wk-day h3 {
+  margin: 0 0 10px;
+  font-family: var(--cx-serif), Georgia, serif;
+  font-size: clamp(24px, 2.1vw, 31px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.wk-copy {
+  max-width: 30ch;
+  margin: 0 0 22px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* The ledger entry for that day */
+.wk-entry {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+  padding: 12px 0 14px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  font-size: 11px;
+}
+
+.wk-entry p { margin: 0; color: var(--ink); }
+.wk-entry-h { font-weight: 700; }
+.wk-entry-row { display: flex; justify-content: space-between; gap: 12px; }
+.wk-entry-row span { color: var(--soft); }
+.wk-entry-row b { font-weight: 700; }
+.wk-entry-note { color: var(--soft); line-height: 1.5; text-transform: none; letter-spacing: 0.01em; }
+.wk-day-next .wk-entry-h { color: var(--p-signal-ink); }
+
+.wk-note {
+  margin: 28px 0 0;
+  color: var(--soft);
+  font-size: 11px;
+}
+
+/* Tablet: two days per row */
+@media (max-width: 1024px) {
+  .wk-head { grid-template-columns: 1fr; }
+  .wk-diary { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+  .wk-day:nth-child(3) { padding-left: 0; border-left: none; }
+  .wk-day:nth-child(3)::before { left: 0; }
+  .wk-day:nth-child(n + 3) { padding-top: 22px; border-top: 2px solid var(--ink); }
+}
+
+/* Phone: a vertical diary with the week line on the left */
+@media (max-width: 640px) {
+  .wk-diary {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+    padding-left: 22px;
+    border-top: none;
+    border-left: 2px solid var(--ink);
+  }
+
+  .wk-day,
+  .wk-day:nth-child(3),
+  .wk-day:nth-child(n + 3) {
+    padding: 0 0 34px 0;
+    border: none;
+  }
+
+  .wk-day::before,
+  .wk-day:first-child::before,
+  .wk-day:nth-child(3)::before {
+    top: 4px;
+    left: -28px;
+  }
+
+  .wk-date { margin-bottom: 10px; }
+  .wk-copy { max-width: none; margin-bottom: 14px; }
+  .wk-entry { margin-top: 0; }
+}

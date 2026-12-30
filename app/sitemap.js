@@ -4,13 +4,18 @@ export const revalidate = 300
 
 export default async function sitemap() {
   const baseUrl = 'https://www.paytii.com'
-  const posts = await fetchSanity(
-    `*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
-      "slug": slug.current,
-      publishedAt,
-      _updatedAt
-    }`
-  )
+  let posts = []
+  try {
+    posts = await fetchSanity(
+      `*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
+        "slug": slug.current,
+        publishedAt,
+        _updatedAt
+      }`
+    )
+  } catch (error) {
+    console.error('Sitemap: could not load posts; serving static routes only.', error)
+  }
 
   const staticRoutes = [
     {

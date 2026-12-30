@@ -1,0 +1,188 @@
+.ti {
+  --ink: var(--p-ink);
+  --soft: #45525f;
+  --rule: color-mix(in srgb, var(--p-ink) 16%, transparent);
+  --ease: cubic-bezier(0.65, 0, 0.2, 1);
+  background: var(--p-card);
+  color: var(--ink);
+  font-family: var(--cx-display), sans-serif;
+}
+
+.ti-inner {
+  width: min(calc(100% - 40px), 1240px);
+  margin-inline: auto;
+  padding: clamp(80px, 11vw, 150px) 0 clamp(64px, 8vw, 110px);
+}
+
+.ti-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px 40px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+
+.ti-kicker,
+.ti-meta,
+.ti-all,
+.ti-read,
+.ti-image-empty {
+  font-family: var(--cx-mono), ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ti-kicker {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--p-signal-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ti-head h2 {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 72px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  font-variation-settings: 'wdth' 64;
+}
+
+.ti-head h2 em {
+  display: block;
+  margin-top: 0.12em;
+  color: var(--p-signal-ink);
+  font-family: var(--cx-serif), Georgia, serif;
+  font-size: 0.66em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  font-variation-settings: normal;
+}
+
+.ti-all {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ti-all span,
+.ti-read span { display: inline-block; transition: transform 0.35s var(--ease); }
+.ti-all:hover span { transform: translate(3px, -3px); }
+
+.ti-status {
+  margin: 0;
+  padding: 22px 0;
+  border-top: 2px solid var(--ink);
+  color: var(--soft);
+  font-size: 16px;
+}
+
+.ti-status a { color: var(--ink); text-decoration: underline; }
+
+/* Editorial index: one ruled row per article */
+.ti-list {
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+}
+
+.ti-list li { border-bottom: 1px solid var(--rule); }
+
+.ti-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.4fr) minmax(0, 1.3fr) minmax(240px, 1fr);
+  align-items: start;
+  gap: 16px clamp(24px, 3.5vw, 56px);
+  padding: clamp(24px, 3vw, 36px) 0;
+  color: var(--ink);
+}
+
+.ti-meta {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 11px;
+}
+
+.ti-meta b { color: var(--p-signal-ink); font-size: 12px; }
+
+.ti-text h3 {
+  margin: 0 0 12px;
+  font-family: var(--cx-serif), Georgia, serif;
+  font-size: clamp(26px, 2.6vw, 40px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 0.3s;
+}
+
+.ti-excerpt {
+  max-width: 56ch;
+  margin: 0 0 16px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.ti-read {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ti-image {
+  position: relative;
+  overflow: hidden;
+  background: var(--p-paper);
+}
+
+.ti-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.7s var(--ease);
+}
+
+.ti-image-empty {
+  display: grid;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  color: var(--soft);
+  font-size: 11px;
+}
+
+.ti-row:hover h3,
+.ti-row:focus-visible h3 { text-decoration-color: currentColor; }
+.ti-row:hover .ti-read span { transform: translate(3px, -3px); }
+.ti-row:hover .ti-image img { transform: scale(1.04); }
+.ti-row:focus-visible { outline: 2px solid var(--p-signal); outline-offset: 6px; }
+
+@media (max-width: 900px) {
+  .ti-row { grid-template-columns: minmax(0, 1fr) minmax(160px, 0.7fr); }
+  .ti-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+}
+
+@media (max-width: 600px) {
+  .ti-head { grid-template-columns: 1fr; }
+  .ti-all { justify-self: start; }
+  .ti-row { grid-template-columns: 1fr; }
+  .ti-image { order: -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ti-image img { transition: none; }
+}
